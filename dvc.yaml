@@ -1,0 +1,24 @@
+stages:
+  data_ingestion:
+    cmd: python -c "from src.components.data_ingestion import DataIngestionFakeNews; obj = DataIngestionFakeNews(); obj.initiate_data_ingestion('data/fake_news.csv')"
+    deps:
+      - src/components/data_ingestion.py
+      - data/fake_news.csv
+    outs:
+      - artifacts/train.csv
+      - artifacts/test.csv
+      - artifacts/data.csv
+
+  model_training:
+    cmd: python run_pipeline.py --data data/fake_news.csv --epochs 3
+    deps:
+      - src/components/model_trainer.py
+      - artifacts/train.csv
+      - artifacts/test.csv
+    outs:
+      - artifacts/roberta_fakenews/:
+          cache: true
+          persist: true
+    metrics:
+      - artifacts/roberta_fakenews/metadata.json:
+          cache: false
